@@ -18146,10 +18146,10 @@ function rBalResult(){
         <div style="text-align:center"><div style="font-size:36px;font-weight:700;color:var(--rose)">${aC}</div><div style="font-size:11px;color:var(--text3)">왼쪽 선택</div></div>
         <div style="text-align:center"><div style="font-size:36px;font-weight:700;color:var(--plum)">${bC}</div><div style="font-size:11px;color:var(--text3)">오른쪽 선택</div></div>
       </div>
-      <p style="font-size:13px;color:var(--text2)">커뮤니티에서 다른 사람과 밸런스 궁합을 확인해보세요! 💕</p>
+      ${isHiddenBoardTab("compat")?"":`<p style="font-size:13px;color:var(--text2)">커뮤니티에서 다른 사람과 밸런스 궁합을 확인해보세요! 💕</p>`}
     </div>
     <div style="display:flex;flex-direction:column;gap:8px">
-      <button class="btn btn-primary" style="padding:12px" data-a="goCompat">💘 궁합 보러 가기</button>
+      ${isHiddenBoardTab("compat")?"":`<button class="btn btn-primary" style="padding:12px" data-a="goCompat">💘 궁합 보러 가기</button>`}
       <button class="btn" style="padding:11px" data-a="goHome">🏠 처음으로</button>
     </div>
   </div>`;
@@ -18185,13 +18185,18 @@ function rDatResult(){
       <div style="font-size:44px;margin-bottom:10px">💕</div>
       <h2 style="font-size:20px;font-weight:700;color:var(--rose2);margin:0 0 6px">연애 성향 완료!</h2>
       <p style="font-size:13px;color:var(--text2);margin:0 0 16px">${esc(shortNick(e.nick))} 님의 연애 성향이 저장됐어요</p>
-      <p style="font-size:13px;color:var(--text2)">커뮤니티 궁합 탭에서 다른 사람과 연애 성향 일치율을 확인해보세요! 💘</p>
+      ${isHiddenBoardTab("compat")?"":`<p style="font-size:13px;color:var(--text2)">커뮤니티 궁합 탭에서 다른 사람과 연애 성향 일치율을 확인해보세요! 💘</p>`}
     </div>
     <div style="display:flex;flex-direction:column;gap:8px">
-      <button class="btn btn-primary" style="padding:12px" data-a="goCompat">💘 궁합 보러 가기</button>
+      ${isHiddenBoardTab("compat")?"":`<button class="btn btn-primary" style="padding:12px" data-a="goCompat">💘 궁합 보러 가기</button>`}
       <button class="btn" style="padding:11px" data-a="goHome">🏠 처음으로</button>
     </div>
   </div>`;
+}
+/* ★ 숨긴 커뮤니티 탭: 궁합 · 장미꽃 · 색상표
+   다시 보이게 하려면 아래 목록에서 해당 id를 지우면 된다 (기능 코드와 데이터는 그대로 남아 있음) */
+function isHiddenBoardTab(id){
+  return ["compat","rose","lm_colors"].includes(id);
 }
 /* ─── BOARD WRAPPER (탭 확장) ─── */
 function rBoard(){
@@ -18232,6 +18237,9 @@ function rBoard(){
     const babyLabel=myActiveBaby.hatched?`🐣\n2세육아${myBabyCount>1?`(${myBabyCount})`:''}`:`🥚\n2세육아${myBabyCount>1?`(${myBabyCount})`:''}`;
     tabs.splice(4,0,{id:'lm_baby',label:babyLabel});
   }
+  /* ★ 숨긴 탭은 탭 줄에서 빼고, 다른 경로(궁합 보러 가기 등)로 들어와도 참여자 탭으로 돌린다 */
+  const visibleTabs=tabs.filter(t=>!isHiddenBoardTab(t.id));
+  if(isHiddenBoardTab(S.tab))S.tab="board";
   let content="";
   if(S.tab==="board")      content=rBoardTab();
   else if(S.tab==="compat")content=rCompatTab();
@@ -18318,7 +18326,7 @@ function rBoard(){
       <span class="title-deco" style="font-size:18px;color:var(--rose2)">💕 마이펫 커뮤니티</span>
       <span style="font-size:12px;color:var(--text3)">${S.entries.length}명 참여</span>
     </div>
-    <div class="tabs">${tabs.map(t=>`<button class="tab ${S.tab===t.id?"on":""}" data-a="tab" data-v="${t.id}">${t.label}</button>`).join("")}</div>
+    <div class="tabs">${visibleTabs.map(t=>`<button class="tab ${S.tab===t.id?"on":""}" data-a="tab" data-v="${t.id}">${t.label}</button>`).join("")}</div>
     ${content}
   </div>`;
 }
